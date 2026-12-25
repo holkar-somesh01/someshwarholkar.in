@@ -1,0 +1,12 @@
+# Non-runtime raw assets, backups, and dev tooling excluded from Vercel uploads
+/assets
+/scripts
+/node_modules
+/.next
+/.git
+*.md
+.env*
+*.tsbuildinfo
+*.log
+__pycache__
+*.pyc

@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Raw source videos and intermediate frames (not needed at runtime)
 /assets/
+
+# Python bytecode caches
+__pycache__/
+*.pyc
