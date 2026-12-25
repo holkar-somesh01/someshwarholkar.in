@@ -77,12 +77,24 @@ export function Footer() {
               {enabledNavigation.map((item) => (
                 <Link
                   key={item.id}
-                  href={item.id === "contact" ? "/contact" : `/${item.href}`}
+                  href={
+                    item.id === "contact"
+                      ? "/contact"
+                      : item.id === "portfolio"
+                        ? "/my-work"
+                        : `/${item.href}`
+                  }
                   className="text-sm font-medium text-muted transition-colors hover:text-foreground"
                 >
                   {item.label}
                 </Link>
               ))}
+              <Link
+                href="/experience"
+                className="text-sm font-medium text-muted transition-colors hover:text-foreground"
+              >
+                Experience
+              </Link>
             </nav>
 
             <div className="flex items-center gap-2.5">

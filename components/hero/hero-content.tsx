@@ -68,8 +68,11 @@ export function HeroContent({
         {portfolioConfig.role}
       </p>
 
-      <h1 className="font-display mt-6 w-full text-[clamp(2.35rem,4.3vw,3.85rem)] font-black leading-[1.05] tracking-[-0.032em] text-foreground">
-        <span className="block">{portfolioConfig.taglineLines[0]}</span>
+      <div className="font-display mt-6 w-full text-[clamp(2.35rem,4.3vw,3.85rem)] font-black leading-[1.05] tracking-[-0.032em] text-foreground">
+        <h1>
+          <span className="block">{portfolioConfig.taglineLines[0]}</span>
+          <span className="sr-only"> {portfolioConfig.taglineLines[1]}</span>
+        </h1>
         <TypedHeadline
           strings={HERO_TYPED_STRINGS}
           fallbackText="I engineer the solution."
@@ -80,7 +83,7 @@ export function HeroContent({
           startDelay={500}
           cursorChar="|"
         />
-      </h1>
+      </div>
 
       <p className="mt-5 max-w-[44ch] text-[clamp(0.98rem,1.14vw,1.08rem)] font-normal leading-[1.6] tracking-[-0.005em] text-muted">
         {HERO_DESCRIPTION}

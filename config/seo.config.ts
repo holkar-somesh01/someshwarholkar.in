@@ -66,7 +66,7 @@ export const seoConfig: SeoConfig = {
   siteUrl: resolveSiteUrl(),
   serviceArea: profileConfig.serviceArea,
   currentEmployer:
-    profileConfig.employment[profileConfig.employment.length - 1]?.company ??
+    profileConfig.employment.find((entry) => entry.isCurrent)?.company ??
     "Inficom AI Solutions",
   isPreviewDeployment:
     process.env.VERCEL_ENV === "preview" ||

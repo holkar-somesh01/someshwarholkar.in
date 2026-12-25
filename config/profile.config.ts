@@ -1,8 +1,14 @@
 export interface EmploymentEntry {
   readonly company: string;
+  readonly companyUrl?: string;
   readonly designation: string;
   readonly startDate: string;
   readonly endDate: string;
+  readonly isCurrent: boolean;
+  readonly responsibilities?: readonly string[];
+  readonly achievements?: readonly string[];
+  readonly publicContributions?: readonly string[];
+  readonly skills?: readonly string[];
 }
 
 export interface ProfileConfig {
@@ -46,16 +52,18 @@ export const profileConfig: ProfileConfig = {
   aiIntegrationExperience: "3 Months",
   employment: [
     {
-      company: "Devanta Tech",
-      designation: "Full Stack Developer",
-      startDate: "August 2025",
-      endDate: "December 2025",
-    },
-    {
       company: "Inficom AI Solutions",
       designation: "Software Developer",
       startDate: "December 2025",
       endDate: "Present",
+      isCurrent: true,
+    },
+    {
+      company: "Devanta Tech",
+      designation: "Full Stack Developer",
+      startDate: "August 2025",
+      endDate: "December 2025",
+      isCurrent: false,
     },
   ],
   skills: [

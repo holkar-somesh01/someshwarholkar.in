@@ -138,15 +138,11 @@ export function TypedHeadline({
   }, [backDelay, backSpeed, cursorChar, prefersReducedMotion, startDelay, strings, typeSpeed]);
 
   return (
-    <span className={`grid w-full ${className}`}>
-      {/* Static accessible equivalent so screen readers do not announce every typed character */}
-      <span className="sr-only">{staticText}</span>
-
+    <span aria-hidden="true" className={`grid w-full ${className}`}>
       {/* Invisible sizing layers reserve exact max wrapped height + cursor room at every viewport */}
       {strings.map((text, idx) => (
         <span
           key={`${idx}-${text}`}
-          aria-hidden="true"
           className="invisible pointer-events-none col-start-1 row-start-1 select-none"
         >
           {text}
@@ -155,14 +151,11 @@ export function TypedHeadline({
       ))}
 
       {prefersReducedMotion ? (
-        <span aria-hidden="true" className="col-start-1 row-start-1 block">
+        <span className="col-start-1 row-start-1 block">
           {staticText}
         </span>
       ) : (
-        <span
-          aria-hidden="true"
-          className="col-start-1 row-start-1 block [&_.typed-cursor]:ml-[0.02em] [&_.typed-cursor]:font-normal [&_.typed-cursor]:text-current"
-        >
+        <span className="col-start-1 row-start-1 block [&_.typed-cursor]:ml-[0.02em] [&_.typed-cursor]:font-normal [&_.typed-cursor]:text-current">
           <span ref={targetRef} />
         </span>
       )}
