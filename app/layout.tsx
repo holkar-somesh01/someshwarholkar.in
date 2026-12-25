@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Navbar } from "@/components/layout/navbar";
-import { siteConfig } from "@/config/site.config";
+import { seoConfig } from "@/config/seo.config";
 import "./globals.css";
 
 const satoshi = localFont({
@@ -41,46 +41,60 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  ...(siteConfig.siteUrl
+  ...(seoConfig.siteUrl
     ? {
-        metadataBase: new URL(siteConfig.siteUrl),
+        metadataBase: new URL(seoConfig.siteUrl),
         alternates: {
           canonical: "/",
         },
       }
     : {}),
   title: {
-    default: siteConfig.title,
-    template: `%s | ${siteConfig.name}`,
+    default: seoConfig.defaultTitle,
+    template: `%s | ${seoConfig.name}`,
   },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  authors: [{ name: siteConfig.name, ...(siteConfig.siteUrl ? { url: siteConfig.siteUrl } : {}) }],
-  creator: siteConfig.name,
-  keywords: [...siteConfig.keywords],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+  description: seoConfig.defaultDescription,
+  applicationName: seoConfig.name,
+  authors: [
+    {
+      name: seoConfig.name,
+      ...(seoConfig.siteUrl ? { url: seoConfig.siteUrl } : {}),
     },
-  },
+  ],
+  creator: seoConfig.name,
+  keywords: [...seoConfig.keywords],
+  robots: seoConfig.isPreviewDeployment
+    ? {
+        index: false,
+        follow: false,
+        googleBot: {
+          index: false,
+          follow: false,
+        },
+      }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+          "max-video-preview": -1,
+        },
+      },
   openGraph: {
     type: "website",
-    locale: siteConfig.locale,
-    siteName: siteConfig.name,
-    title: siteConfig.title,
-    description: siteConfig.description,
-    ...(siteConfig.siteUrl ? { url: siteConfig.siteUrl } : {}),
+    locale: seoConfig.locale,
+    siteName: seoConfig.name,
+    title: seoConfig.defaultTitle,
+    description: seoConfig.defaultDescription,
+    ...(seoConfig.siteUrl ? { url: seoConfig.siteUrl } : {}),
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
+    title: seoConfig.defaultTitle,
+    description: seoConfig.defaultDescription,
   },
 };
 
