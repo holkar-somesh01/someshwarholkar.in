@@ -5,14 +5,14 @@ import { portfolioConfig } from "@/config/portfolio.config";
 import { TypedHeadline } from "@/components/hero/typed-headline";
 
 const HERO_DESCRIPTION =
-  "From concept to launch, I build reliable web and mobile products for businesses and startups.";
+  "Building websites, mobile apps, desktop software and TV applications that solve real business problems.";
 
 const HERO_TYPED_STRINGS = [
-  "I bring it to life.",
-  "I build web applications.",
+  "I engineer the solution.",
+  "I build modern websites.",
   "I develop mobile apps.",
-  "I create custom software.",
-  "I solve real-world problems.",
+  "I create desktop software.",
+  "I build TV applications.",
   "I turn ideas into products.",
 ] as const;
 
@@ -61,7 +61,7 @@ export function HeroContent({
   return (
     <div className="flex w-full max-w-[560px] flex-col items-start text-left">
       <p className="font-display text-[clamp(1.04rem,1.28vw,1.2rem)] font-bold leading-[1.3] tracking-[-0.02em] text-foreground">
-        Hi, I&apos;m {portfolioConfig.name}
+        Hi, I&apos;m {portfolioConfig.name}.
       </p>
 
       <p className="mt-1 text-[clamp(0.95rem,1.08vw,1.05rem)] font-medium leading-[1.4] tracking-[-0.01em] text-accent">
@@ -72,7 +72,7 @@ export function HeroContent({
         <span className="block">{portfolioConfig.taglineLines[0]}</span>
         <TypedHeadline
           strings={HERO_TYPED_STRINGS}
-          fallbackText="I bring it to life."
+          fallbackText="I engineer the solution."
           className="mt-1.5 font-bold text-accent"
           typeSpeed={50}
           backSpeed={25}

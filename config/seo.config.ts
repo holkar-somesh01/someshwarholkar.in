@@ -1,92 +1,102 @@
-import { portfolioConfig } from "@/config/portfolio.config";
-import { socialProfileConfig } from "@/config/social-profile.config";
+import { profileConfig } from "@/config/profile.config";
 
 /**
- * Normalizes an optional site origin URL from `NEXT_PUBLIC_SITE_URL`.
- * Returns `undefined` when unset or invalid so no fabricated or preview URL
- * is ever emitted as a production canonical.
+ * Resolves the canonical production origin URL.
+ * Uses `NEXT_PUBLIC_SITE_URL` when explicitly set; falls back to the
+ * owner-confirmed official domain (`https://someshwarholkar.in`).
+ * Never uses localhost or temporary preview URLs.
  */
-function resolveSiteUrl(): string | undefined {
+function resolveSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return undefined;
-
-  try {
-    const url = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
-    return url.origin;
-  } catch {
-    return undefined;
+  if (raw) {
+    try {
+      const url = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+      if (!url.hostname.includes("localhost")) {
+        return url.origin;
+      }
+    } catch {
+      // Fall through to verified official domain
+    }
   }
+  return profileConfig.websiteUrl;
 }
 
 export interface SeoConfig {
+  readonly fullName: string;
   readonly name: string;
-  /** Only add alternate names after explicit owner confirmation. */
   readonly alternateNames: readonly string[];
   readonly jobTitle: string;
   readonly bio: string;
   readonly defaultTitle: string;
   readonly defaultDescription: string;
   readonly locale: string;
-  readonly siteUrl: string | undefined;
+  readonly siteUrl: string;
+  readonly serviceArea: string;
+  readonly currentEmployer: string;
   readonly isPreviewDeployment: boolean;
-  readonly email: string | undefined;
-  readonly phone: string | undefined;
-  readonly githubUrl: string | undefined;
+  readonly email: string;
+  readonly phone: string;
+  readonly githubUrl: string;
   readonly socialProfiles: readonly string[];
   readonly knowsAbout: readonly string[];
   readonly services: readonly string[];
   readonly keywords: readonly string[];
 }
 
-const socialProfiles = [
-  socialProfileConfig.linkedin,
-  socialProfileConfig.github,
-  socialProfileConfig.instagram,
-].filter((url): url is string => Boolean(url));
-
 export const seoConfig: SeoConfig = {
-  name: portfolioConfig.name,
-  alternateNames: [],
-  jobTitle: "Full Stack & Mobile App Developer",
-  bio: "Someshwar Holkar is a freelance full-stack and mobile app developer building web applications, mobile apps and custom software for businesses and startups.",
-  defaultTitle: "Someshwar Holkar | Full Stack & Mobile App Developer",
+  fullName: profileConfig.fullName,
+  name: profileConfig.displayName,
+  alternateNames: [profileConfig.displayName, ...profileConfig.alternateNames],
+  jobTitle: profileConfig.title,
+  bio: "Someshwar Holkar is a software developer serving Maharashtra, building websites, mobile apps, desktop software and TV applications.",
+  defaultTitle: "Someshwar Holkar | Software & Full Stack Developer",
   defaultDescription:
-    "Someshwar Holkar is a freelance full-stack and mobile app developer building web applications, mobile apps and custom software for businesses and startups.",
+    "Someshwar Holkar is a software developer serving Maharashtra, building websites, mobile apps, desktop software and TV applications.",
   locale: "en_IN",
   siteUrl: resolveSiteUrl(),
+  serviceArea: profileConfig.serviceArea,
+  currentEmployer:
+    profileConfig.employment[profileConfig.employment.length - 1]?.company ??
+    "Inficom AI Solutions",
   isPreviewDeployment:
     process.env.VERCEL_ENV === "preview" ||
     process.env.VERCEL_ENV === "development",
-  email: portfolioConfig.contact?.email,
-  phone: portfolioConfig.contact?.phone,
-  githubUrl: socialProfileConfig.github,
-  socialProfiles,
+  email: profileConfig.email,
+  phone: profileConfig.phone,
+  githubUrl: profileConfig.social.github,
+  socialProfiles: [
+    profileConfig.social.linkedin,
+    profileConfig.social.github,
+  ],
   knowsAbout: [
-    "Full Stack Development",
-    "Web Application Development",
-    "Mobile App Development",
-    "Custom Software Development",
-    "Next.js",
-    "React",
+    "MERN Stack",
+    "React.js",
     "React Native",
-    "TypeScript",
+    "Electron.js",
     "Node.js",
-    "PostgreSQL",
-  ],
-  services: [
+    "Express.js",
+    "MongoDB",
+    "MySQL",
+    "AI Integration",
     "Web Development",
     "Mobile App Development",
-    "Custom Software Development",
+    "Desktop Application Development",
+    "TV Application Development",
   ],
+  services: profileConfig.services,
   keywords: [
+    "Someshwar Santosh Holkar",
     "Someshwar Holkar",
-    "Full Stack Developer",
-    "Mobile App Developer",
-    "Freelance Developer",
-    "Web Development",
-    "Next.js Developer",
+    "Software Developer in Maharashtra",
+    "Full Stack Developer in Maharashtra",
+    "Website Development in Maharashtra",
+    "Mobile App Development in Maharashtra",
+    "MERN Stack Developer",
     "React Native Developer",
-    "Node.js Developer",
+    "Desktop Application Developer",
+    "Electron.js Developer",
+    "TV Application Developer",
     "Custom Software Development",
+    "Multi-platform Application Development",
   ],
 };

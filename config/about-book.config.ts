@@ -49,7 +49,7 @@ export const aboutBookConfig: AboutSectionConfig = {
   bookmarks: [
     {
       id: "introduction",
-      label: "Introduction",
+      label: "Profile",
       pagesLabel: "Pages 01–02",
       spreadIndex: 0,
       mobilePageIndex: 0,
@@ -57,7 +57,7 @@ export const aboutBookConfig: AboutSectionConfig = {
     },
     {
       id: "mindset",
-      label: "Mindset",
+      label: "Experience",
       pagesLabel: "Pages 03–04",
       spreadIndex: 1,
       mobilePageIndex: 2,
@@ -65,7 +65,7 @@ export const aboutBookConfig: AboutSectionConfig = {
     },
     {
       id: "values",
-      label: "Values",
+      label: "Approach",
       pagesLabel: "Pages 05–06",
       spreadIndex: 2,
       mobilePageIndex: 4,
@@ -75,68 +75,71 @@ export const aboutBookConfig: AboutSectionConfig = {
   spreads: [
     {
       id: "spread-1",
-      chapterLabel: "Introduction",
+      chapterLabel: "Profile",
       leftPage: {
         title: "Who I Am",
         paragraphs: [
-          "I'm Someshwar Holkar, a Full Stack and Mobile App Developer focused on building reliable digital solutions for businesses and startups.",
-          "I enjoy turning practical ideas into useful software that solves real-world problems.",
+          "I'm Someshwar Santosh Holkar, a Software Developer with 1.5 years of development experience.",
+          "With a BCS educational background, I build dependable software across platforms for real business needs.",
         ],
         pageNumber: "01",
       },
       rightPage: {
-        title: "My Developer Journey",
-        paragraphs: [
-          "My journey in software development is driven by curiosity, continuous learning, and building practical solutions.",
-          "Working across web applications, mobile applications, and backend systems has shaped how I approach software development.",
+        title: "What I Build",
+        bullets: [
+          "Web applications",
+          "Mobile applications",
+          "Desktop applications",
+          "TV applications",
         ],
+        closingStatement:
+          "Multi-platform software built from requirements to delivery.",
         pageNumber: "02",
       },
     },
     {
       id: "spread-2",
-      chapterLabel: "Mindset",
+      chapterLabel: "Experience",
       leftPage: {
-        title: "How I Think",
-        paragraphs: [
-          "I believe successful software begins with understanding the problem.",
-          "Before writing code, I focus on business requirements, user expectations, and the simplest effective solution.",
+        title: "Professional Journey",
+        bullets: [
+          "Devanta Tech — Full Stack Developer (August 2025 – December 2025)",
+          "Inficom AI Solutions — Software Developer (December 2025 – Present)",
         ],
         pageNumber: "03",
       },
       rightPage: {
-        title: "Beyond the Code",
-        paragraphs: [
-          "Development is not just about writing code.",
-          "It is about understanding people, improving business processes, and creating digital products that deliver meaningful value.",
+        title: "Technical Expertise",
+        bullets: [
+          "MERN Stack",
+          "React.js & React Native",
+          "Electron.js",
+          "Node.js & Express.js",
+          "MongoDB & MySQL",
         ],
         pageNumber: "04",
       },
     },
     {
       id: "spread-3",
-      chapterLabel: "Values",
+      chapterLabel: "Approach",
       leftPage: {
-        title: "How I Work",
+        title: "AI Integration",
         paragraphs: [
-          "I focus on clear communication, thoughtful planning, maintainable architecture, testing, and reliable implementation.",
-          "My approach is to collaborate closely and keep development aligned with project goals.",
+          "I have 3 months of practical experience integrating AI capabilities into software workflows.",
+          "I am steadily expanding this skill alongside core full-stack and multi-platform engineering.",
         ],
         pageNumber: "05",
       },
       rightPage: {
-        title: "What I Believe In",
-        bullets: [
-          "Clear communication.",
-          "Practical solutions.",
-          "Clean and maintainable software.",
-          "Continuous improvement.",
-          "Long-term reliability.",
+        title: "Development Philosophy",
+        paragraphs: [
+          "Good software starts with understanding business requirements and choosing practical solutions.",
+          "I prioritize maintainable code, clear communication, and reliable user experiences.",
         ],
-        closingStatement: "Good software starts with understanding people.",
         signature: {
           name: "Someshwar Holkar",
-          role: "Software Developer & Freelancer",
+          role: "Software Developer",
         },
         pageNumber: "06",
       },

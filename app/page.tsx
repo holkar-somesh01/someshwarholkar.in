@@ -12,27 +12,37 @@ import type {
 } from "@/types/navigation-shelf.types";
 
 function buildStructuredData() {
-  const personId = seoConfig.siteUrl
-    ? `${seoConfig.siteUrl}#person`
-    : "#person";
+  const personId = `${seoConfig.siteUrl}#person`;
 
   const person: Record<string, unknown> = {
     "@type": "Person",
     "@id": personId,
-    name: seoConfig.name,
-    ...(seoConfig.alternateNames.length > 0
-      ? { alternateName: seoConfig.alternateNames }
-      : {}),
+    name: seoConfig.fullName,
+    alternateName: seoConfig.alternateNames,
     jobTitle: seoConfig.jobTitle,
     description: seoConfig.bio,
+    url: seoConfig.siteUrl,
+    email: `mailto:${seoConfig.email}`,
+    telephone: seoConfig.phone,
+    sameAs: seoConfig.socialProfiles,
+    worksFor: {
+      "@type": "Organization",
+      name: seoConfig.currentEmployer,
+    },
     knowsAbout: seoConfig.knowsAbout,
-    ...(seoConfig.siteUrl ? { url: seoConfig.siteUrl } : {}),
-    ...(seoConfig.email ? { email: `mailto:${seoConfig.email}` } : {}),
-    ...(seoConfig.phone ? { telephone: seoConfig.phone } : {}),
-    ...(seoConfig.socialProfiles.length > 0
-      ? { sameAs: seoConfig.socialProfiles }
-      : {}),
   };
+
+  const services: Record<string, unknown>[] = seoConfig.services.map(
+    (serviceName) => ({
+      "@type": "Service",
+      name: serviceName,
+      provider: { "@id": personId },
+      areaServed: {
+        "@type": "AdministrativeArea",
+        name: seoConfig.serviceArea,
+      },
+    })
+  );
 
   const featuredProjects = getFeaturedProjects();
   const projectList: Record<string, unknown> = {
@@ -52,29 +62,28 @@ function buildStructuredData() {
     })),
   };
 
-  const graph: Record<string, unknown>[] = [person, projectList];
-
-  if (seoConfig.siteUrl) {
-    graph.push(
-      {
-        "@type": "WebSite",
-        "@id": `${seoConfig.siteUrl}#website`,
-        name: seoConfig.defaultTitle,
-        url: seoConfig.siteUrl,
-        description: seoConfig.defaultDescription,
-        inLanguage: "en",
-        publisher: { "@id": personId },
-      },
-      {
-        "@type": "ProfilePage",
-        "@id": `${seoConfig.siteUrl}#profile`,
-        url: seoConfig.siteUrl,
-        name: seoConfig.defaultTitle,
-        description: seoConfig.defaultDescription,
-        mainEntity: { "@id": personId },
-      }
-    );
-  }
+  const graph: Record<string, unknown>[] = [
+    person,
+    {
+      "@type": "WebSite",
+      "@id": `${seoConfig.siteUrl}#website`,
+      name: seoConfig.defaultTitle,
+      url: seoConfig.siteUrl,
+      description: seoConfig.defaultDescription,
+      inLanguage: "en",
+      publisher: { "@id": personId },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${seoConfig.siteUrl}#profile`,
+      url: seoConfig.siteUrl,
+      name: seoConfig.defaultTitle,
+      description: seoConfig.defaultDescription,
+      mainEntity: { "@id": personId },
+    },
+    ...services,
+    projectList,
+  ];
 
   return {
     "@context": "https://schema.org",

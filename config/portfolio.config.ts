@@ -1,20 +1,19 @@
 import type { PortfolioConfig } from "@/types/coding.types";
+import { profileConfig } from "@/config/profile.config";
 
 /**
- * Central portfolio configuration.
- * Optional fields (contact, resumeUrl, socialLinks) are intentionally left empty
- * until real owner-verified values are provided. UI hides unconfigured items.
+ * Central portfolio configuration derived from verified `profileConfig`.
  */
 export const portfolioConfig: PortfolioConfig = {
-  name: "Someshwar Holkar",
+  name: profileConfig.displayName,
   brand: "SH.",
-  role: "Full Stack & Mobile App Developer",
-  taglineLines: ["You bring the idea.", "I build the reality."],
+  role: profileConfig.subtitle,
+  taglineLines: ["You bring the idea.", "I engineer the solution."],
   description:
-    "I build web applications, mobile apps and custom software for businesses and startups.",
+    "Building websites, mobile apps, desktop software and TV applications that solve real business problems.",
   contact: {
-    email: "someshwarsholkar22@gmail.com",
-    phone: "+91 8482816761",
+    email: profileConfig.email,
+    phone: profileConfig.phone,
   },
   resumeUrl: undefined,
   socialLinks: [],
