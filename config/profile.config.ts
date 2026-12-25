@@ -75,8 +75,8 @@ export const profileConfig: ProfileConfig = {
     "TV Application Development",
   ],
   serviceArea: "Maharashtra, India",
-  domain: "someshwarholkar.in",
-  websiteUrl: "https://someshwarholkar.in",
+  domain: "www.someshwarholkar.in",
+  websiteUrl: "https://www.someshwarholkar.in",
   email: "someshwarsholkar22@gmail.com",
   phone: "+91 8482816761",
   social: {

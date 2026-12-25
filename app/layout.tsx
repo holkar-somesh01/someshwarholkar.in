@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Navbar } from "@/components/layout/navbar";
+import { DevelopmentNotice } from "@/components/ui/DevelopmentNotice";
 import { seoConfig } from "@/config/seo.config";
 import "./globals.css";
 
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
     template: `%s | ${seoConfig.name}`,
   },
   description: seoConfig.defaultDescription,
-  applicationName: seoConfig.name,
+  applicationName: seoConfig.siteName,
   authors: [
     {
       name: seoConfig.name,
@@ -86,10 +87,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: seoConfig.locale,
-    siteName: seoConfig.name,
+    siteName: seoConfig.siteName,
     title: seoConfig.defaultTitle,
     description: seoConfig.defaultDescription,
-    ...(seoConfig.siteUrl ? { url: seoConfig.siteUrl } : {}),
+    ...(seoConfig.siteUrl ? { url: `${seoConfig.siteUrl}/` } : {}),
   },
   twitter: {
     card: "summary_large_image",
@@ -109,6 +110,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
+          <DevelopmentNotice />
         </ThemeProvider>
       </body>
     </html>

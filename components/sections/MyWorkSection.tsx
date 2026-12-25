@@ -1,8 +1,14 @@
 "use client";
 
 import "@/styles/my-work.css";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, FolderOpen } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  FolderOpen,
+} from "lucide-react";
 import {
   SHELF_STAGE,
   getFeaturedProjects,
@@ -16,6 +22,17 @@ export interface MyWorkSectionProps {
    * When omitted, clicking an exhibit opens its verified destination URL.
    */
   readonly onSelectProject?: (project: PortfolioProject) => void;
+}
+
+function chunkProjects(
+  projects: readonly PortfolioProject[],
+  size: number
+): PortfolioProject[][] {
+  const groups: PortfolioProject[][] = [];
+  for (let i = 0; i < projects.length; i += size) {
+    groups.push(projects.slice(i, i + size));
+  }
+  return groups;
 }
 
 function DesktopShelfExhibit({
@@ -123,11 +140,11 @@ function MobileShelfCubby({
       {/* Overhead recessed LED warm spotlight dot */}
       <span className="work-cabinet-spotlight-bulb" aria-hidden="true" />
 
-      {/* Compartment interior holding alpha-compensated transparent project object */}
-      <div className="relative z-10 flex h-[126px] w-full items-end justify-center px-2.5 pt-6 sm:h-[146px] md:h-[188px] md:px-5 md:pt-8">
+      {/* Larger compartment interior with minimal wasted top space */}
+      <div className="relative z-10 flex h-[170px] w-full items-end justify-center px-4 pt-5 sm:h-[178px] sm:px-5 md:h-[196px]">
         <span
           aria-hidden="true"
-          className="work-exhibit-shadow pointer-events-none absolute bottom-[-4px] left-[8%] right-[8%] z-0 h-3.5 md:h-4"
+          className="work-exhibit-shadow pointer-events-none absolute bottom-[-4px] left-[8%] right-[8%] z-0 h-4"
         />
 
         {/* Visible alpha box rests flush on the shelf board; inner image offsets transparent padding */}
@@ -144,7 +161,7 @@ function MobileShelfCubby({
               alt={project.title}
               width={project.shelfPosition.imageWidth}
               height={project.shelfPosition.imageHeight}
-              sizes="(max-width: 359px) 90vw, (max-width: 767px) 46vw, 44vw"
+              sizes="(max-width: 639px) 88vw, 44vw"
               loading="lazy"
               decoding="async"
               draggable={false}
@@ -160,15 +177,202 @@ function MobileShelfCubby({
         </span>
       </div>
 
-      {/* Physical walnut shelf plank with brushed brass-pinned nameplate */}
-      <div className="work-cabinet-plank flex min-h-[34px] items-center justify-center px-2 py-1.5 md:min-h-[40px] md:px-3">
-        <span className="work-cabinet-nameplate">
-          <span className="text-center font-display text-[10.5px] font-bold leading-tight tracking-[0.01em] text-[#f9ebd7] sm:text-[11px] md:text-[12.5px]">
+      {/* Physical walnut shelf plank with readable title, category & touch affordance */}
+      <div className="work-cabinet-plank flex min-h-[52px] items-center justify-between gap-2.5 px-3.5 py-2 sm:min-h-[56px]">
+        <div className="min-w-0">
+          <h3 className="font-display text-[13.5px] font-bold leading-snug tracking-[0.005em] text-[#fff6ea] sm:text-[14px]">
             {project.title}
-          </span>
+          </h3>
+          <p className="mt-0.5 text-[11px] font-medium leading-tight text-[#e7c7a3]">
+            {project.category}
+          </p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#d6aa72]/45 bg-[#311a0c]/85 text-[#f2c58d] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" />
         </span>
       </div>
     </a>
+  );
+}
+
+function ResponsiveShelfShowcase({
+  projects,
+  onSelectProject,
+}: {
+  readonly projects: readonly PortfolioProject[];
+  readonly onSelectProject?: (project: PortfolioProject) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [isTablet, setIsTablet] = useState(false);
+  const [activeGroup, setActiveGroup] = useState(0);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const sync = () => {
+      setIsTablet(mq.matches);
+      setActiveGroup(0);
+      trackRef.current?.scrollTo({ left: 0, behavior: "auto" });
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const groupSize = isTablet ? 4 : 2;
+  const groups = useMemo(
+    () => chunkProjects(projects, groupSize),
+    [projects, groupSize]
+  );
+
+  const handleScroll = useCallback(() => {
+    const el = trackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const nextIndex = Math.round(el.scrollLeft / el.clientWidth);
+    setActiveGroup(Math.max(0, Math.min(groups.length - 1, nextIndex)));
+  }, [groups.length]);
+
+  const goToGroup = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(groups.length - 1, index));
+      const el = trackRef.current;
+      if (el) {
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        el.scrollTo({
+          left: clamped * el.clientWidth,
+          behavior: reduced ? "auto" : "smooth",
+        });
+      }
+      setActiveGroup(clamped);
+    },
+    [groups.length]
+  );
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goToGroup(activeGroup + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goToGroup(activeGroup - 1);
+    }
+  };
+
+  const rangeStart = activeGroup * groupSize + 1;
+  const rangeEnd = Math.min(projects.length, (activeGroup + 1) * groupSize);
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Portfolio project showcase"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="mt-5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-background sm:mt-7"
+    >
+      {/* Integrated walnut cabinet frame */}
+      <div className="work-cabinet-shell">
+        <div
+          ref={trackRef}
+          onScroll={handleScroll}
+          className="work-showcase-track"
+        >
+          {groups.map((group, groupIndex) => (
+            <div
+              key={group.map((p) => p.id).join("-")}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`Project group ${groupIndex + 1} of ${groups.length}`}
+              className="work-showcase-slide"
+            >
+              <div className="work-cabinet-grid grid-cols-1 sm:grid-cols-2">
+                {group.map((project) => (
+                  <MobileShelfCubby
+                    key={project.id}
+                    project={project}
+                    onSelectProject={onSelectProject}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom console cabinet with 3 recessed drawer fronts */}
+        <div className="work-cabinet-base" aria-hidden="true">
+          <div className="grid grid-cols-3 gap-[3px] bg-[#2a1509] px-1 pb-1.5">
+            <div className="work-cabinet-drawer h-[38px] sm:h-[46px]" />
+            <div className="work-cabinet-drawer h-[38px] sm:h-[46px]" />
+            <div className="work-cabinet-drawer h-[38px] sm:h-[46px]" />
+          </div>
+        </div>
+      </div>
+
+      {/* Realistic floor grounding shadow directly beneath the cabinet */}
+      <div className="work-cabinet-floor-shadow" aria-hidden="true" />
+
+      {/* Accessible swipe navigation controls, pagination dots & project count */}
+      {groups.length > 1 && (
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => goToGroup(activeGroup - 1)}
+            disabled={activeGroup === 0}
+            aria-label="Previous project group"
+            className="inline-flex h-10 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-bold text-foreground transition-colors hover:border-accent/55 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Prev</span>
+          </button>
+
+          <div className="flex flex-col items-center gap-1.5">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Project groups">
+              {groups.map((_, index) => {
+                const isActive = index === activeGroup;
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`Show project group ${index + 1} of ${groups.length}`}
+                    onClick={() => goToGroup(index)}
+                    className={`h-2 rounded-full transition-all duration-200 ${
+                      isActive
+                        ? "w-6 bg-accent"
+                        : "w-2 bg-foreground/25 hover:bg-foreground/45"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <p
+              aria-live="polite"
+              className="text-[11px] font-medium tabular-nums text-muted"
+            >
+              {String(rangeStart).padStart(2, "0")}–
+              {String(rangeEnd).padStart(2, "0")} of{" "}
+              {String(projects.length).padStart(2, "0")}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => goToGroup(activeGroup + 1)}
+            disabled={activeGroup === groups.length - 1}
+            aria-label="Next project group"
+            className="inline-flex h-10 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-bold text-foreground transition-colors hover:border-accent/55 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span>Next</span>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -192,9 +396,9 @@ function EmptyProjectsState() {
  * Desktop (>= 1024px): One unified 1672x941 scene container containing BOTH
  * the studio cabinet background and all 6 alpha-compensated project exhibits.
  *
- * Tablet & Mobile (< 1024px): One integrated CSS walnut wooden cabinet with
- * warm overhead spotlights, recessed wood-grain cubbies, flush bottom-aligned
- * transparent objects, brass-pinned nameplates, and a bottom drawer console.
+ * Tablet (640px–1023px): 2-column walnut showcase (4 projects per view).
+ * Mobile (320px–639px): 1-column walnut showcase (2 stacked projects per group)
+ * with native horizontal scroll-snap swipe, Prev/Next, dots, and keyboard nav.
  */
 export function MyWorkSection({ onSelectProject }: MyWorkSectionProps = {}) {
   const featuredProjects = getFeaturedProjects();
@@ -272,17 +476,21 @@ export function MyWorkSection({ onSelectProject }: MyWorkSectionProps = {}) {
       </div>
 
       {/* ================================================================== */}
-      {/* Tablet & Mobile (< 1024px): Integrated Walnut Wooden Cabinet       */}
+      {/* Tablet & Mobile (< 1024px): Layered Studio Room + Walnut Showcase  */}
       {/* ================================================================== */}
-      <div className="work-mobile-section w-full px-4 pt-12 pb-16 sm:px-5 md:px-10 md:pt-16 md:pb-20 lg:hidden">
-        <div className="mx-auto max-w-[780px]">
-          <div>
-            <h2 className="font-display text-[clamp(2.35rem,9vw,3.35rem)] font-black leading-[1.02] tracking-[-0.03em] text-foreground">
+      <div className="work-mobile-section w-full px-4 pt-9 pb-10 sm:px-7 sm:pt-12 sm:pb-14 md:px-10 lg:hidden">
+        {/* Layer 1 & 2: Theme-matched studio room bg + soft edge blending */}
+        <div aria-hidden="true" className="work-mobile-studio-bg" />
+
+        {/* Layer 3–6: Heading, grounded wooden cabinet, objects & controls */}
+        <div className="relative z-10 mx-auto max-w-[820px]">
+          <div className="pr-6 sm:pr-10">
+            <h2 className="font-display text-[clamp(2.25rem,8.5vw,3.25rem)] font-black leading-[1.02] tracking-[-0.03em] text-foreground">
               My <span className="text-accent">Work</span>
             </h2>
 
             {hasProjects ? (
-              <p className="mt-2.5 text-[14px] leading-relaxed text-muted sm:text-[15px] md:text-base">
+              <p className="mt-2 max-w-[34ch] text-[14px] leading-relaxed text-foreground/78 sm:text-[15px] md:text-base">
                 Selected projects built to solve real-world problems.
               </p>
             ) : (
@@ -291,28 +499,11 @@ export function MyWorkSection({ onSelectProject }: MyWorkSectionProps = {}) {
           </div>
 
           {hasProjects && (
-            <div className="mt-7 px-3 md:mt-9">
-              {/* Integrated walnut cabinet frame */}
-              <div className="work-cabinet-shell">
-                <div className="work-cabinet-grid grid-cols-1 min-[360px]:grid-cols-2">
-                  {featuredProjects.map((project) => (
-                    <MobileShelfCubby
-                      key={project.id}
-                      project={project}
-                      onSelectProject={onSelectProject}
-                    />
-                  ))}
-                </div>
-
-                {/* Bottom console cabinet with 3 recessed drawer fronts */}
-                <div className="work-cabinet-base" aria-hidden="true">
-                  <div className="grid grid-cols-3 gap-[3px] bg-[#2a1509] px-1 pb-1.5">
-                    <div className="work-cabinet-drawer" />
-                    <div className="work-cabinet-drawer" />
-                    <div className="work-cabinet-drawer" />
-                  </div>
-                </div>
-              </div>
+            <div className="pr-4 sm:pr-6">
+              <ResponsiveShelfShowcase
+                projects={featuredProjects}
+                onSelectProject={onSelectProject}
+              />
             </div>
           )}
         </div>

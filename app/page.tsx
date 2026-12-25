@@ -62,13 +62,16 @@ function buildStructuredData() {
     })),
   };
 
+  const websiteUrl = `${seoConfig.siteUrl}/`;
+
   const graph: Record<string, unknown>[] = [
     person,
     {
       "@type": "WebSite",
       "@id": `${seoConfig.siteUrl}#website`,
-      name: seoConfig.defaultTitle,
-      url: seoConfig.siteUrl,
+      name: seoConfig.siteName,
+      alternateName: seoConfig.alternateSiteName,
+      url: websiteUrl,
       description: seoConfig.defaultDescription,
       inLanguage: "en",
       publisher: { "@id": personId },
@@ -76,7 +79,7 @@ function buildStructuredData() {
     {
       "@type": "ProfilePage",
       "@id": `${seoConfig.siteUrl}#profile`,
-      url: seoConfig.siteUrl,
+      url: websiteUrl,
       name: seoConfig.defaultTitle,
       description: seoConfig.defaultDescription,
       mainEntity: { "@id": personId },

@@ -107,7 +107,7 @@ export default function OpenGraphImage() {
           <span style={{ color: "#818CF8", fontWeight: 700 }}>
             {seoConfig.siteUrl
               ? seoConfig.siteUrl.replace(/^https?:\/\//, "")
-              : "someshwarholkar.in"}
+              : "www.someshwarholkar.in"}
           </span>
         </div>
       </div>

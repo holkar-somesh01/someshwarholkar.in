@@ -2,20 +2,26 @@ import { profileConfig } from "@/config/profile.config";
 
 /**
  * Resolves the canonical production origin URL.
- * Uses `NEXT_PUBLIC_SITE_URL` when explicitly set; falls back to the
- * owner-confirmed official domain (`https://someshwarholkar.in`).
- * Never uses localhost or temporary preview URLs.
+ * Always standardizes to `https://www.someshwarholkar.in` (matching Vercel's
+ * live production redirect) and never emits localhost, non-www, or preview URLs.
  */
 function resolveSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (raw) {
     try {
       const url = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
-      if (!url.hostname.includes("localhost")) {
+      if (url.hostname === "someshwarholkar.in") {
+        url.hostname = "www.someshwarholkar.in";
+        return url.origin;
+      }
+      if (
+        !url.hostname.includes("localhost") &&
+        !url.hostname.endsWith(".vercel.app")
+      ) {
         return url.origin;
       }
     } catch {
-      // Fall through to verified official domain
+      // Fall through to verified official canonical domain
     }
   }
   return profileConfig.websiteUrl;
@@ -24,6 +30,8 @@ function resolveSiteUrl(): string {
 export interface SeoConfig {
   readonly fullName: string;
   readonly name: string;
+  readonly siteName: string;
+  readonly alternateSiteName: string;
   readonly alternateNames: readonly string[];
   readonly jobTitle: string;
   readonly bio: string;
@@ -46,6 +54,8 @@ export interface SeoConfig {
 export const seoConfig: SeoConfig = {
   fullName: profileConfig.fullName,
   name: profileConfig.displayName,
+  siteName: "Someshwar Holkar – Software Developer",
+  alternateSiteName: "Someshwar Holkar",
   alternateNames: [profileConfig.displayName, ...profileConfig.alternateNames],
   jobTitle: profileConfig.title,
   bio: "Someshwar Holkar is a software developer serving Maharashtra, building websites, mobile apps, desktop software and TV applications.",

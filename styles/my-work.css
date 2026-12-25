@@ -129,15 +129,112 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Tablet & Mobile (< 1024px): Realistic Integrated Walnut Studio Cabinet     */
+/* Tablet & Mobile (< 1024px): Layered Studio Room + Integrated Walnut Shelf  */
+/* Mobile studio backgrounds scoped strictly to max-width: 1023px so desktop  */
+/* never downloads them unnecessarily.                                        */
 /* -------------------------------------------------------------------------- */
 
 .work-mobile-section {
+  position: relative;
+  overflow: hidden;
   background-color: var(--bg);
 }
 
 .dark .work-mobile-section {
-  background-color: #101421;
+  background-color: #0d1220;
+}
+
+.work-mobile-studio-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: right bottom;
+}
+
+@media (max-width: 1023px) {
+  .work-mobile-studio-bg {
+    background-image: url("/images/my-work/my-work-mobile-bg-light.webp");
+  }
+
+  .dark .work-mobile-studio-bg {
+    background-color: #0d1220;
+    background-image: url("/images/my-work/my-work-mobile-bg-dark.webp");
+  }
+}
+
+/* Soft top feather blending seamlessly from About section into studio wall */
+.work-mobile-studio-bg::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: clamp(36px, 7vw, 64px);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    rgba(247, 248, 252, 0.48) 46%,
+    rgba(247, 248, 252, 0) 100%
+  );
+}
+
+.dark .work-mobile-studio-bg::before {
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    rgba(16, 20, 33, 0.48) 46%,
+    rgba(16, 20, 33, 0) 100%
+  );
+}
+
+/* Soft bottom feather blending studio floor into the next section */
+.work-mobile-studio-bg::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: clamp(28px, 5vw, 48px);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(247, 248, 252, 0) 0%,
+    var(--bg) 100%
+  );
+}
+
+.dark .work-mobile-studio-bg::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 20, 33, 0) 0%,
+    var(--bg) 100%
+  );
+}
+
+/* Soft floor grounding shadow right beneath the wooden console cabinet */
+.work-cabinet-floor-shadow {
+  height: 18px;
+  margin-top: -8px;
+  margin-inline: -6px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 56% 72% at 50% 42%,
+    rgba(20, 11, 5, 0.46) 0%,
+    rgba(20, 11, 5, 0.22) 48%,
+    rgba(20, 11, 5, 0) 78%
+  );
+}
+
+.dark .work-cabinet-floor-shadow {
+  background: radial-gradient(
+    ellipse 58% 76% at 50% 42%,
+    rgba(0, 0, 0, 0.68) 0%,
+    rgba(0, 0, 0, 0.34) 50%,
+    rgba(0, 0, 0, 0) 80%
+  );
 }
 
 /* Single outer walnut cabinet casing with bevels and subtle wood grain */
@@ -440,7 +537,35 @@
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
+/* Native horizontal scroll-snap showcase track (zero library overhead) */
+.work-showcase-track {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+
+.work-showcase-track::-webkit-scrollbar {
+  display: none;
+}
+
+.work-showcase-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .work-showcase-track {
+    scroll-behavior: auto;
+  }
+
   .work-exhibit-visual,
   .work-exhibit-shadow,
   .work-exhibit-tooltip,
