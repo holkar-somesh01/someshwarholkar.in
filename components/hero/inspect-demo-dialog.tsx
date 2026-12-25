@@ -110,9 +110,9 @@ export function InspectDemoDialog({
       className="m-auto w-[min(94vw,860px)] max-w-none overflow-hidden rounded-2xl border border-border bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
-        <h1 id={titleId} className="text-sm font-semibold text-foreground sm:text-base">
+        <h2 id={titleId} className="text-sm font-semibold text-foreground sm:text-base">
           Laptop Code &amp; Live Output
-        </h1>
+        </h2>
         <form method="dialog">
           <button
             type="submit"

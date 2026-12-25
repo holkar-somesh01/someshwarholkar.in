@@ -1,20 +1,30 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/config/site.config";
+import { seoConfig } from "@/config/seo.config";
 
 export default function robots(): MetadataRoute.Robots {
+  // Prevent indexing of temporary Vercel preview deployments
+  if (seoConfig.isPreviewDeployment) {
+    return {
+      rules: {
+        userAgent: "*",
+        disallow: "/",
+      },
+    };
+  }
+
   const rules: MetadataRoute.Robots["rules"] = {
     userAgent: "*",
     allow: "/",
     disallow: ["/api/"],
   };
 
-  if (!siteConfig.siteUrl) {
+  if (!seoConfig.siteUrl) {
     return { rules };
   }
 
   return {
     rules,
-    sitemap: `${siteConfig.siteUrl}/sitemap.xml`,
-    host: siteConfig.siteUrl,
+    sitemap: `${seoConfig.siteUrl}/sitemap.xml`,
+    host: seoConfig.siteUrl,
   };
 }
