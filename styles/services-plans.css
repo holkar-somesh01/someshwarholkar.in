@@ -1,0 +1,186 @@
+/* Services & Plans (#services) photorealistic studio scene & proposal files */
+
+.services-studio-bg {
+  background-color: var(--bg);
+}
+
+/* Matched photorealistic studio backgrounds for both Dark and Light mode */
+@media (min-width: 1024px) {
+  .services-studio-bg {
+    background-color: #f3efeb;
+    background-image: url("/images/services/services-bg-light.webp");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+  }
+
+  .dark .services-studio-bg {
+    background-color: #0e1322;
+    background-image: url("/images/services/services-bg-dark.webp");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center center;
+  }
+}
+
+/* Soft top and bottom transitions (never affect foreground controls) */
+.services-studio-bg::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: clamp(32px, 5svh, 64px);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    rgba(247, 248, 252, 0) 100%
+  );
+}
+
+.dark .services-studio-bg::before {
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    rgba(16, 20, 33, 0) 100%
+  );
+}
+
+.services-studio-bg::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: clamp(32px, 5svh, 60px);
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--bg) 0%,
+    rgba(247, 248, 252, 0) 100%
+  );
+}
+
+.dark .services-studio-bg::after {
+  background: linear-gradient(
+    to top,
+    var(--bg) 0%,
+    rgba(16, 20, 33, 0) 100%
+  );
+}
+
+/* Left readability scrim on dark desktop */
+.services-left-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(11, 15, 29, 0.72) 0%,
+    rgba(11, 15, 29, 0.42) 26%,
+    rgba(11, 15, 29, 0) 40%
+  );
+}
+
+/* Grounded contact shadows on the walnut tabletop */
+.services-device-shadow {
+  background: radial-gradient(
+    ellipse 52% 64% at 50% 50%,
+    rgba(14, 7, 2, 0.58) 0%,
+    rgba(14, 7, 2, 0.24) 50%,
+    rgba(14, 7, 2, 0) 80%
+  );
+}
+
+/* 300ms lightweight crossfade for service screen & text updates */
+@keyframes services-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.services-fade-in {
+  animation: services-fade-in 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Physical walnut/brass proposal file cards */
+.services-file-card {
+  position: relative;
+  perspective: 900px;
+  transform-origin: bottom center;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.services-file-card:hover {
+  transform: translateY(-4px);
+}
+
+.services-file-cover {
+  position: relative;
+  border-radius: 3px 10px 8px 3px;
+  background: linear-gradient(155deg, #242b44 0%, #151a2e 58%, #0f1324 100%);
+  border: 1px solid rgba(218, 186, 138, 0.34);
+  box-shadow:
+    inset 3px 0 0 rgba(255, 232, 198, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 24px -10px rgba(0, 0, 0, 0.56);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.services-file-card:hover .services-file-cover,
+.services-file-card[data-active="true"] .services-file-cover {
+  border-color: rgba(129, 140, 248, 0.72);
+  transform: rotateY(-8deg);
+}
+
+/* Subtle paper edge peeking inside each closed proposal file */
+.services-file-pages {
+  position: absolute;
+  top: 4px;
+  right: -3px;
+  bottom: 4px;
+  width: 5px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #f3ede2 0%, #ded5c5 100%);
+  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+/* Modal open animation */
+@keyframes services-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.services-modal-panel {
+  animation: services-modal-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-fade-in,
+  .services-modal-panel {
+    animation: none;
+  }
+
+  .services-file-card,
+  .services-file-cover {
+    transition: none;
+  }
+
+  .services-file-card:hover,
+  .services-file-card:hover .services-file-cover,
+  .services-file-card[data-active="true"] .services-file-cover {
+    transform: none;
+  }
+}
