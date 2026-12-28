@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Menu } from "lucide-react";
 import { enabledNavigation, portfolioConfig } from "@/config/portfolio.config";
+import { profileConfig } from "@/config/profile.config";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 
@@ -15,13 +17,24 @@ export function Navbar() {
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-12">
           <a
             href="#hero"
-            className="inline-flex min-w-0 items-center gap-2.5 rounded-md py-1 text-foreground transition-opacity hover:opacity-85"
+            aria-label={`${portfolioConfig.name} — ${profileConfig.title}, go to home`}
+            className="inline-flex min-w-0 items-center gap-2.5 rounded-md py-1 text-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cta text-sm font-bold tracking-tight text-white">
-              {portfolioConfig.brand}
-            </span>
-            <span className="truncate text-sm font-semibold tracking-tight sm:text-[15px]">
-              {portfolioConfig.name}
+            <Image
+              src="/images/brand/sh-logo.webp"
+              alt=""
+              width={36}
+              height={36}
+              priority
+              className="h-9 w-9 shrink-0 rounded-full object-contain"
+            />
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-sm font-semibold tracking-tight text-foreground sm:text-[15px]">
+                {portfolioConfig.name}
+              </span>
+              <span className="block truncate text-[11px] font-medium tracking-tight text-muted">
+                {profileConfig.title}
+              </span>
             </span>
           </a>
 

@@ -56,6 +56,18 @@ export const metadata: Metadata = {
   },
   description: seoConfig.defaultDescription,
   applicationName: seoConfig.siteName,
+  icons: {
+    icon: [
+      { url: "/images/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/images/brand/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
   authors: [
     {
       name: seoConfig.name,

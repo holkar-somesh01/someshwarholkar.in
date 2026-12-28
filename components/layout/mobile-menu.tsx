@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import {
   ArrowUpRight,
   BookOpen,
@@ -12,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { portfolioConfig } from "@/config/portfolio.config";
+import { profileConfig } from "@/config/profile.config";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { NavItemConfig } from "@/types/coding.types";
 
@@ -91,17 +93,22 @@ export function MobileMenu({ isOpen, items, onClose }: MobileMenuProps) {
           <a
             href="#hero"
             onClick={onClose}
+            aria-label={`${portfolioConfig.name} — ${profileConfig.title}, go to home`}
             className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cta text-sm font-bold tracking-tight text-white">
-              {portfolioConfig.brand}
-            </span>
-            <span className="min-w-0">
+            <Image
+              src="/images/brand/sh-logo.webp"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-full object-contain"
+            />
+            <span className="min-w-0 leading-tight">
               <span className="block truncate text-sm font-semibold text-foreground">
                 {portfolioConfig.name}
               </span>
-              <span className="block truncate text-[11px] text-muted">
-                {portfolioConfig.role}
+              <span className="block truncate text-[11px] font-medium text-muted">
+                {profileConfig.title}
               </span>
             </span>
           </a>
