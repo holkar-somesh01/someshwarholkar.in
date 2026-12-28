@@ -45,3 +45,14 @@ export const portfolioConfig: PortfolioConfig = {
 export const enabledNavigation = portfolioConfig.navigation.filter(
   (item) => item.enabled
 );
+
+/**
+ * Hero robot coding animation replay lifecycle configuration.
+ * Change `replayDelayMs` to adjust the pause between completed cycles.
+ */
+export const robotAnimationConfig = {
+  autoReplay: true,
+  replayDelayMs: 4000,
+  pauseWhenOffscreen: true,
+  pauseWhenTabHidden: true,
+} as const;

@@ -2,40 +2,32 @@
 
 .about-desk-bg {
   background-color: var(--bg);
-  background-image: url("/images/about-background-light.webp");
-  background-image: image-set(
-    url("/images/about-background-light.avif") type("image/avif"),
-    url("/images/about-background-light.webp") type("image/webp")
-  );
+  background-image: url("/images/about/about-desktop-left-light.webp");
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: right bottom;
+  background-position: left bottom;
 }
 
 .dark .about-desk-bg {
   background-color: #101421;
-  background-image: url("/images/about-background-dark.webp");
-  background-image: image-set(
-    url("/images/about-background-dark.avif") type("image/avif"),
-    url("/images/about-background-dark.webp") type("image/webp")
-  );
+  background-image: url("/images/about/about-desktop-left-dark.webp");
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: right bottom;
+  background-position: left bottom;
 }
 
-/* Soft top transition on About background layer only (foreground untouched) */
+/* Subtle top transition on About background layer only (no fog wash) */
 .about-desk-bg::before {
   content: "";
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: clamp(56px, 10svh, 120px);
+  height: clamp(28px, 4.5svh, 52px);
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     var(--bg) 0%,
-    rgba(247, 248, 252, 0.58) 42%,
+    rgba(247, 248, 252, 0.36) 48%,
     rgba(247, 248, 252, 0) 100%
   );
 }
@@ -44,7 +36,7 @@
   background: linear-gradient(
     to bottom,
     var(--bg) 0%,
-    rgba(16, 20, 33, 0.58) 42%,
+    rgba(16, 20, 33, 0.36) 48%,
     rgba(16, 20, 33, 0) 100%
   );
 }
@@ -115,7 +107,7 @@
 
 .about-desk-scrim {
   background: linear-gradient(
-    90deg,
+    270deg,
     rgba(16, 20, 33, 0.78) 0%,
     rgba(16, 20, 33, 0.52) 34%,
     rgba(16, 20, 33, 0.12) 60%,
@@ -362,29 +354,29 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: rotateX(38deg) rotateY(-2deg) rotateZ(-9.5deg);
+  transform: rotateX(44deg) rotateY(2deg) rotateZ(-1.5deg);
   transition: transform 320ms ease-out;
 }
 
-/* Grounded contact shadow matching top-right desk lamp (casts down-left) */
+/* Grounded contact shadow matching top-left brass desk lamp */
 .about-book-shadow {
   position: absolute;
-  inset: 1% -1% -2% -2.5%;
+  inset: 2% -1.5% -3% -1.5%;
   border-radius: 10px;
   background:
     radial-gradient(
-      ellipse 94% 86% at 46% 62%,
-      rgba(6, 9, 18, 0.48) 0%,
-      rgba(6, 9, 18, 0.22) 60%,
-      rgba(6, 9, 18, 0) 86%
+      ellipse 94% 86% at 52% 66%,
+      rgba(10, 6, 2, 0.56) 0%,
+      rgba(10, 6, 2, 0.26) 60%,
+      rgba(10, 6, 2, 0) 88%
     ),
     linear-gradient(
       180deg,
-      rgba(4, 6, 14, 0) 68%,
-      rgba(4, 6, 14, 0.5) 100%
+      rgba(6, 4, 2, 0) 70%,
+      rgba(6, 4, 2, 0.58) 100%
     );
-  filter: blur(7px);
-  transform: translateZ(-1px) translateX(-4px) translateY(4px);
+  filter: blur(8px);
+  transform: translateZ(-2px) translateX(3px) translateY(6px);
   pointer-events: none;
 }
 
@@ -543,13 +535,17 @@
   transform-style: preserve-3d;
   border-radius: 3px;
   box-shadow:
-    -2px 1px 0 #e3d6bc,
-    -4px 2px 0 #d2c2a3,
-    2px 1px 0 #e3d6bc,
-    4px 2px 0 #d2c2a3,
-    0 2px 0 #e2d5bc,
-    0 4px 0 #cfc0a2,
-    0 6px 0 #baa784;
+    -3px 1px 0 #ebe0ca,
+    -6px 2px 0 #d5c5a6,
+    -8px 3px 0 #c2b08e,
+    3px 1px 0 #ebe0ca,
+    6px 2px 0 #d5c5a6,
+    8px 3px 0 #c2b08e,
+    0 2px 0 #ebe0ca,
+    0 5px 0 #d6c6a8,
+    0 8px 0 #c4b18f,
+    0 11px 0 #b29e7c,
+    0 16px 22px -10px rgba(10, 6, 2, 0.55);
 }
 
 .about-stationary-half {
@@ -732,10 +728,10 @@
   background: linear-gradient(
     to bottom,
     #f7f8fc 0%,
-    rgba(247, 248, 252, 0.72) 10%,
-    rgba(247, 248, 252, 0) 26%,
-    rgba(247, 248, 252, 0) 76%,
-    rgba(247, 248, 252, 0.55) 89%,
+    rgba(247, 248, 252, 0.35) 5%,
+    rgba(247, 248, 252, 0) 12%,
+    rgba(247, 248, 252, 0) 88%,
+    rgba(247, 248, 252, 0.38) 95%,
     #f7f8fc 100%
   );
 }
@@ -744,10 +740,10 @@
   background: linear-gradient(
     to bottom,
     #101421 0%,
-    rgba(16, 20, 33, 0.72) 10%,
-    rgba(16, 20, 33, 0) 26%,
-    rgba(16, 20, 33, 0) 76%,
-    rgba(16, 20, 33, 0.58) 89%,
+    rgba(16, 20, 33, 0.35) 5%,
+    rgba(16, 20, 33, 0) 12%,
+    rgba(16, 20, 33, 0) 88%,
+    rgba(16, 20, 33, 0.38) 95%,
     #101421 100%
   );
 }

@@ -180,7 +180,7 @@ export function MobileDeskBook({ pages }: MobileDeskBookProps) {
           />
 
           <div
-            className="about-mobile-book-stage relative z-10 w-full max-w-[350px] sm:max-w-[420px]"
+            className="about-mobile-book-stage relative z-10 w-full max-w-[272px] sm:max-w-[340px]"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
@@ -284,7 +284,7 @@ export function MobileDeskBook({ pages }: MobileDeskBookProps) {
 
         {/* Zone 3: Compact accessible page navigation & mobile social actions */}
         <div className="relative z-10 px-4 pt-2 sm:px-8">
-          <div className="mx-auto flex w-full max-w-[350px] flex-wrap items-center justify-between gap-2.5 sm:max-w-[420px]">
+          <div className="mx-auto flex w-full max-w-[360px] flex-wrap items-center justify-between gap-2.5 sm:max-w-[420px]">
             <BookNavigation
               currentIndex={committedIndex}
               totalCount={pages.length}
@@ -300,7 +300,7 @@ export function MobileDeskBook({ pages }: MobileDeskBookProps) {
                   aria-label={item.label}
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface/90 text-foreground transition-colors hover:border-accent/50 hover:bg-accent-soft"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-surface/90 text-foreground transition-colors hover:border-accent/50 hover:bg-accent-soft"
                 >
                   {item.icon}
                 </a>

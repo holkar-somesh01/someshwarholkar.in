@@ -1,0 +1,144 @@
+/* Studio Elevator Footer (#site-footer) — matched light & dark lobby scenes */
+
+.elevator-footer-bg {
+  background-color: #f3ede6;
+  background-image: url("/images/footer/elevator-background-light.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center center;
+}
+
+.dark .elevator-footer-bg {
+  background-color: #0e1120;
+  background-image: url("/images/footer/elevator-background-dark.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center center;
+}
+
+/* Subtle 14px top seam blend (never obscures wall lamp or elevator frame) */
+.elevator-footer-seam {
+  background: linear-gradient(
+    to bottom,
+    rgba(196, 178, 158, 0.28) 0%,
+    rgba(243, 237, 230, 0) 100%
+  );
+}
+
+.dark .elevator-footer-seam {
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 10, 18, 0.42) 0%,
+    rgba(14, 17, 32, 0) 100%
+  );
+}
+
+/* Wall-mounted dark brushed bronze navigation plate with brass corner screws */
+.elevator-nav-plate {
+  position: relative;
+  border-radius: 5px;
+  border: 1px solid rgba(224, 184, 118, 0.36);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 224, 175, 0.1) 0%,
+      rgba(0, 0, 0, 0) 26%,
+      rgba(0, 0, 0, 0.25) 100%
+    ),
+    linear-gradient(90deg, #271b14 0%, #3a271c 48%, #231811 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 194, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 10px 20px -8px rgba(0, 0, 0, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.elevator-screw {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 32% 30%,
+    #f7e2a8 0%,
+    #c49543 52%,
+    #6d4d18 100%
+  );
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.65),
+    inset 0 0.5px 0.5px rgba(255, 250, 224, 0.65);
+  pointer-events: none;
+}
+
+.elevator-screw--tl {
+  top: 6px;
+  left: 6px;
+}
+.elevator-screw--tr {
+  top: 6px;
+  right: 6px;
+}
+.elevator-screw--bl {
+  bottom: 6px;
+  left: 6px;
+}
+.elevator-screw--br {
+  bottom: 6px;
+  right: 6px;
+}
+
+/* Interactive physical elevator Back to top call plate */
+.elevator-call-btn {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elevator-call-glow {
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.36) 0%,
+    rgba(124, 58, 237, 0.14) 55%,
+    transparent 78%
+  );
+  opacity: 0.45;
+  transition: opacity 220ms ease;
+}
+
+.elevator-call-btn:hover .elevator-call-glow,
+.elevator-call-btn:focus-visible .elevator-call-glow,
+.elevator-call-btn[data-pressed="true"] .elevator-call-glow {
+  opacity: 1;
+}
+
+.elevator-call-btn:active,
+.elevator-call-btn[data-pressed="true"] {
+  transform: scale(0.975);
+}
+
+/* Mobile compact elevator background crop (matched light & dark) */
+.elevator-mobile-scene-bg {
+  background-color: #f3ede6;
+  background-image: url("/images/footer/elevator-background-light.webp");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 82% bottom;
+}
+
+.dark .elevator-mobile-scene-bg {
+  background-color: #0e1120;
+  background-image: url("/images/footer/elevator-background-dark.webp");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 82% bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elevator-call-btn,
+  .elevator-call-glow {
+    transition: none;
+  }
+
+  .elevator-call-btn:active,
+  .elevator-call-btn[data-pressed="true"] {
+    transform: none;
+  }
+}

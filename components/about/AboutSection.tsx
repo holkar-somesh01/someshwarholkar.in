@@ -122,85 +122,81 @@ export function AboutSection() {
         </div>
 
         <div
-          className={`relative z-20 mx-auto flex max-w-[1440px] flex-col justify-center px-4 py-16 sm:px-6 sm:py-20 lg:static lg:px-12 ${
-            isSticky3DActive ? "lg:min-h-[100svh] lg:py-10" : "lg:py-20"
+          className={`relative z-20 mx-auto flex max-w-[1440px] flex-col justify-center px-4 py-16 sm:px-6 sm:py-20 lg:static lg:max-w-none lg:p-0 ${
+            isSticky3DActive ? "lg:min-h-[100svh]" : "lg:min-h-[100svh]"
           }`}
         >
-          <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-8">
-            {/* Left Area: Visible editorial serif heading, dynamic instruction & committed counter */}
-            <div className="relative z-20 flex flex-col items-start">
-              <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="h-[1.5px] w-8 bg-accent" />
-                <p className="about-font-body text-base font-medium text-foreground/90 sm:text-lg">
-                  {aboutBookConfig.identifier}
-                </p>
-              </div>
+          {/* Left Area: Closed-to-open double-page book anchored to wooden desk */}
+          <div className="w-full lg:static">
+            <InteractiveBook
+              spreads={spreads}
+              bookmarks={aboutBookConfig.bookmarks}
+              committedIndex={committedIndex}
+              targetIndex={targetIndex}
+              lifecycle={lifecycle}
+              deskStageRef={deskStageRef}
+              onSelectBookmark={(spreadIdx) => goToIndex(spreadIdx)}
+              onAnimationComplete={completeActiveAnimation}
+            />
+          </div>
 
-              <h2
-                id="about-heading"
-                className="about-font-display mt-4 text-[clamp(2.5rem,5vw,4rem)] font-black leading-[1.03] tracking-[-0.028em] text-foreground"
-              >
-                <span className="block">{aboutBookConfig.headingLine1}</span>
-                <span className="block">
-                  <span>{aboutBookConfig.headingPrefix}</span>
-                  <span className="text-accent">
-                    {aboutBookConfig.headingAccent}
-                  </span>
-                </span>
-              </h2>
-
-              <div className="mt-7 flex flex-col items-start gap-2.5">
-                <p className="about-font-body text-base text-foreground/80 sm:text-lg">
-                  {instructionText}
-                </p>
-                {isSticky3DActive && (
-                  <ArrowDown
-                    aria-hidden="true"
-                    className="h-5 w-5 text-accent"
-                    strokeWidth={1.6}
-                  />
-                )}
-              </div>
-
-              {enhancementFlags.quickAboutIntroduction && (
-                <QuickAboutIntro />
-              )}
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <BookNavigation
-                  currentIndex={committedIndex}
-                  totalCount={spreads.length}
-                  labelPrefix="spread"
-                  onPrevious={() => goToIndex(committedIndex - 1)}
-                  onNext={() => goToIndex(committedIndex + 1)}
-                />
-                {enhancementFlags.readingPreferencesPersistence &&
-                  isClosed &&
-                  savedDesktopSpread !== null && (
-                    <button
-                      type="button"
-                      onClick={() => goToIndex(savedDesktopSpread)}
-                      className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-border bg-surface/90 px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:bg-accent-soft"
-                    >
-                      Resume {String(savedDesktopSpread + 1).padStart(2, "0")} /{" "}
-                      {String(spreads.length).padStart(2, "0")}
-                    </button>
-                  )}
-              </div>
+          {/* Right Area: Locked cleanly inside empty right-hand studio wall (clear of tabletop) */}
+          <div className="relative z-30 flex flex-col items-start text-left lg:absolute lg:right-[4.5%] lg:top-[16%] lg:w-[29.5%] lg:max-w-[440px]">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-[1.5px] w-8 bg-accent" />
+              <p className="about-font-body text-base font-medium text-foreground/90 sm:text-lg">
+                {aboutBookConfig.identifier}
+              </p>
             </div>
 
-            {/* Right Area: Closed-to-open double-page book anchored to wooden desk */}
-            <div className="w-full lg:static">
-              <InteractiveBook
-                spreads={spreads}
-                bookmarks={aboutBookConfig.bookmarks}
-                committedIndex={committedIndex}
-                targetIndex={targetIndex}
-                lifecycle={lifecycle}
-                deskStageRef={deskStageRef}
-                onSelectBookmark={(spreadIdx) => goToIndex(spreadIdx)}
-                onAnimationComplete={completeActiveAnimation}
+            <h2
+              id="about-heading"
+              className="about-font-display mt-4 text-[clamp(2.35rem,4.2vw,3.75rem)] font-black leading-[1.03] tracking-[-0.028em] text-foreground"
+            >
+              <span className="block">{aboutBookConfig.headingLine1}</span>
+              <span className="block">
+                <span>{aboutBookConfig.headingPrefix}</span>
+                <span className="text-accent">
+                  {aboutBookConfig.headingAccent}
+                </span>
+              </span>
+            </h2>
+
+            <div className="mt-7 flex flex-col items-start gap-2.5">
+              <p className="about-font-body text-base text-foreground/80 sm:text-lg">
+                {instructionText}
+              </p>
+              {isSticky3DActive && (
+                <ArrowDown
+                  aria-hidden="true"
+                  className="h-5 w-5 text-accent"
+                  strokeWidth={1.6}
+                />
+              )}
+            </div>
+
+            {enhancementFlags.quickAboutIntroduction && <QuickAboutIntro />}
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <BookNavigation
+                currentIndex={committedIndex}
+                totalCount={spreads.length}
+                labelPrefix="spread"
+                onPrevious={() => goToIndex(committedIndex - 1)}
+                onNext={() => goToIndex(committedIndex + 1)}
               />
+              {enhancementFlags.readingPreferencesPersistence &&
+                isClosed &&
+                savedDesktopSpread !== null && (
+                  <button
+                    type="button"
+                    onClick={() => goToIndex(savedDesktopSpread)}
+                    className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-border bg-surface/90 px-3 text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:bg-accent-soft"
+                  >
+                    Resume {String(savedDesktopSpread + 1).padStart(2, "0")} /{" "}
+                    {String(spreads.length).padStart(2, "0")}
+                  </button>
+                )}
             </div>
           </div>
         </div>

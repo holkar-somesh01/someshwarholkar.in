@@ -1,0 +1,230 @@
+/* Contact (#contact) photorealistic studio scene, stitched clipboard, envelope & SH card */
+
+.contact-studio-bg {
+  background-color: #f3efeb;
+  background-image: url("/images/contact/contact-bg-light.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center center;
+}
+
+.dark .contact-studio-bg {
+  background-color: #0e1322;
+  background-image: url("/images/contact/contact-bg-dark.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center center;
+}
+
+/* Mobile & portrait tablet studio background (1122x1402) */
+.contact-mobile-bg {
+  background-color: #f3efeb;
+  background-image: url("/images/contact/contact-mobile-light.webp");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+}
+
+.dark .contact-mobile-bg {
+  background-color: #0e1322;
+  background-image: url("/images/contact/contact-mobile-dark.webp");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+}
+
+.contact-left-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(10, 14, 24, 0.72) 0%,
+    rgba(10, 14, 24, 0.36) 28%,
+    rgba(10, 14, 24, 0) 42%
+  );
+}
+
+/* Stitched navy leather clipboard resting flat on the desk */
+.contact-clipboard-wrap {
+  perspective: 1400px;
+}
+
+.contact-clipboard {
+  position: relative;
+  border-radius: 16px;
+  padding: 20px 18px 18px;
+  background:
+    radial-gradient(
+      circle at 20% 10%,
+      rgba(255, 236, 204, 0.09),
+      transparent 44%
+    ),
+    linear-gradient(155deg, #252e46 0%, #151b2c 55%, #0c101b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 215, 0.2),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.55),
+    0 24px 44px -16px rgba(6, 4, 2, 0.76),
+    0 8px 16px -8px rgba(6, 4, 2, 0.45);
+}
+
+@media (min-width: 1024px) {
+  .contact-clipboard {
+    transform: rotateX(12deg) rotateZ(-0.5deg);
+    transform-origin: center bottom;
+  }
+}
+
+.contact-clipboard-stitch {
+  position: absolute;
+  inset: 6px;
+  border-radius: 11px;
+  border: 1.5px dashed rgba(218, 184, 120, 0.48);
+  pointer-events: none;
+}
+
+/* Brushed brass top clip — positioned INSIDE .contact-clipboard */
+.contact-brass-clip {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: 112px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.contact-brass-clip-loop {
+  width: 44px;
+  height: 18px;
+  border-radius: 9999px 9999px 0 0;
+  border: 4px solid #c99d4a;
+  border-bottom: 0;
+  background: transparent;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 246, 210, 0.75),
+    0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.contact-brass-clip-bar {
+  width: 100%;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(
+    180deg,
+    #f6e1a2 0%,
+    #c99c47 45%,
+    #825e1e 85%,
+    #b78b37 100%
+  );
+  border: 1px solid rgba(72, 48, 10, 0.75);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 252, 232, 0.75),
+    0 5px 10px -2px rgba(0, 0, 0, 0.45);
+}
+
+/* Cream paper enquiry sheet */
+.contact-paper-sheet {
+  position: relative;
+  z-index: 10;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #faf4e8 0%, #f1e8d6 100%);
+  color: #171512;
+  padding: 24px 22px 20px;
+  box-shadow:
+    0 1px 0 #dcd0b8,
+    0 3px 0 #f4ede0,
+    0 5px 14px -6px rgba(0, 0, 0, 0.38);
+}
+
+/* Cream envelope with violet SH wax seal (keep absolute via Tailwind utility) */
+.contact-envelope {
+  aspect-ratio: 1.56 / 1;
+  border-radius: 3px;
+  background: linear-gradient(150deg, #f7efe0 0%, #e5d8c0 100%);
+  border: 1px solid rgba(180, 160, 130, 0.55);
+  transform: perspective(900px) rotateX(22deg) rotateZ(-8deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 14px 22px -8px rgba(8, 5, 2, 0.62);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-envelope:hover {
+  transform: perspective(900px) rotateX(16deg) rotateZ(-6deg) translateY(-3px);
+}
+
+.contact-envelope-flap {
+  position: absolute;
+  inset: 0 0 42% 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(180deg, #efe5d3 0%, #ded0b7 100%);
+  border-bottom: 1px solid rgba(155, 136, 108, 0.45);
+}
+
+.contact-wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #7e53d6 0%,
+    #4c2898 55%,
+    #2f1666 100%
+  );
+  border: 1.5px solid rgba(255, 230, 255, 0.28);
+  color: rgba(246, 235, 255, 0.9);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow:
+    inset 0 2px 3px rgba(220, 190, 255, 0.32),
+    inset 0 -2px 4px rgba(18, 6, 40, 0.68),
+    0 4px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Embossed dark navy SH business card (keep absolute via Tailwind utility) */
+.contact-biz-card {
+  aspect-ratio: 1.72 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background:
+    radial-gradient(
+      circle at 24% 20%,
+      rgba(165, 180, 252, 0.1),
+      transparent 52%
+    ),
+    linear-gradient(145deg, #21293f 0%, #121829 60%, #0b0f1b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(238, 228, 206, 0.92);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1rem, 1.4vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  transform: perspective(900px) rotateX(22deg) rotateZ(-5deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 20px -8px rgba(8, 5, 2, 0.68);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-envelope {
+    transition: none;
+  }
+
+  .contact-envelope:hover {
+    transform: perspective(900px) rotateX(22deg) rotateZ(-8deg);
+  }
+}

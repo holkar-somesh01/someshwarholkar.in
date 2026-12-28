@@ -1,6 +1,5 @@
 import { MyWorkSection } from "@/components/sections/MyWorkSection";
-import { ServicesSection } from "@/components/sections/ServicesSection";
-import { ContactSection } from "@/components/sections/ContactSection";
+import { ServicesContactBridge } from "@/components/sections/ServicesContactBridge";
 import { Footer } from "@/components/layout/Footer";
 
 /**
@@ -11,8 +10,7 @@ export function PortfolioSections() {
   return (
     <div className="w-full bg-background text-foreground">
       <MyWorkSection />
-      <ServicesSection />
-      <ContactSection />
+      <ServicesContactBridge />
       <Footer />
     </div>
   );

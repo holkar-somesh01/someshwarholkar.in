@@ -9,17 +9,31 @@ import {
 } from "@/data/robot-timeline";
 import type { RobotAnimationManifest } from "@/types/coding.types";
 
-const MAX_CACHE_DESKTOP = 48;
-const MAX_CACHE_MOBILE = 36;
+const MAX_CACHE_DESKTOP = 72;
+const MAX_CACHE_MOBILE = 52;
+const PINNED_HEAD_DESKTOP = 24;
+const PINNED_HEAD_MOBILE = 16;
 const PRELOAD_AHEAD_DESKTOP = 24;
-const PRELOAD_AHEAD_MOBILE = 18;
+const PRELOAD_AHEAD_MOBILE = 16;
 const MAX_CONCURRENT_LOADS = 4;
+
+export type PlaybackLifecycleState =
+  | "IDLE"
+  | "PLAYING"
+  | "COMPLETED"
+  | "WAITING"
+  | "REPLAYING"
+  | "PAUSED";
 
 interface UseFrameSequenceOptions {
   manifestUrl: string;
   isInViewport: boolean;
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
   onFrameRendered?: (frameIndex: number, occlusionImg: HTMLImageElement | null) => void;
+  autoReplay?: boolean;
+  replayDelayMs?: number;
+  pauseWhenOffscreen?: boolean;
+  pauseWhenTabHidden?: boolean;
 }
 
 export interface UseFrameSequenceResult {
@@ -44,6 +58,10 @@ export function useFrameSequence({
   isInViewport,
   canvasRef,
   onFrameRendered,
+  autoReplay = false,
+  replayDelayMs = 4000,
+  pauseWhenOffscreen = true,
+  pauseWhenTabHidden = true,
 }: UseFrameSequenceOptions): UseFrameSequenceResult {
   const [manifest, setManifest] = useState<RobotAnimationManifest | null>(null);
   const [snapshot, setSnapshot] = useState<TimelineSnapshot | null>(null);
@@ -60,7 +78,9 @@ export function useFrameSequence({
   const timeSecRef = useRef(0);
   const displayedFrameRef = useRef(0);
   const isPlayingRef = useRef(false);
+  const playbackStateRef = useRef<PlaybackLifecycleState>("IDLE");
   const isIdleLoopingRef = useRef(false);
+  const lastReportedBufferPctRef = useRef(-1);
   const isPausedByUserRef = useRef(false);
   const isReducedRef = useRef(false);
   const lastDrawnFrameRef = useRef(-1);
@@ -69,9 +89,33 @@ export function useFrameSequence({
   const lastSnapshotShowOutputRef = useRef(false);
   const lastRafTsRef = useRef<number | null>(null);
   const rafIdRef = useRef<number | null>(null);
+  const replayTimerRef = useRef<number | null>(null);
+  const waitingForReplayRef = useRef(false);
+  const autoReplayRef = useRef(autoReplay);
+  const replayDelayMsRef = useRef(replayDelayMs);
+  const isInViewportRef = useRef(isInViewport);
+  const isDocVisibleRef = useRef(true);
   const mountedRef = useRef(true);
   const firstFrameDrawnRef = useRef(false);
   const frameLoadFailuresRef = useRef(0);
+
+  const canRunNow =
+    (!pauseWhenTabHidden || isDocVisible) &&
+    (!pauseWhenOffscreen || isInViewport);
+
+  useEffect(() => {
+    autoReplayRef.current = autoReplay;
+    replayDelayMsRef.current = replayDelayMs;
+    isInViewportRef.current = isInViewport;
+    isDocVisibleRef.current = isDocVisible;
+  }, [autoReplay, isDocVisible, isInViewport, replayDelayMs]);
+
+  const clearReplayTimer = useCallback(() => {
+    if (replayTimerRef.current !== null) {
+      window.clearTimeout(replayTimerRef.current);
+      replayTimerRef.current = null;
+    }
+  }, []);
 
   // Separate caches keyed by variant so switching desktop <-> mobile on resize
   // never shows stale-resolution frames as current after eviction.
@@ -144,12 +188,16 @@ export function useFrameSequence({
     order.push(frameIndex);
 
     const maxEntries = useMobileRef.current ? MAX_CACHE_MOBILE : MAX_CACHE_DESKTOP;
+    const pinnedCount = useMobileRef.current
+      ? PINNED_HEAD_MOBILE
+      : PINNED_HEAD_DESKTOP;
     let safety = order.length;
     while (order.length > maxEntries && safety > 0) {
       safety -= 1;
       const evictIdx = order.shift();
       if (evictIdx === undefined) break;
-      if (evictIdx === lastDrawnFrameRef.current) {
+      // Keep opening frames pinned so automatic replay starts instantly with zero flash
+      if (evictIdx === lastDrawnFrameRef.current || evictIdx < pinnedCount) {
         order.push(evictIdx);
         continue;
       }
@@ -226,12 +274,17 @@ export function useFrameSequence({
           m.frameCount,
           mobileVariant ? PRELOAD_AHEAD_MOBILE : PRELOAD_AHEAD_DESKTOP
         );
-        if (lastDrawnFrameRef.current < preloadTarget) {
+        if (!firstFrameDrawnRef.current && lastDrawnFrameRef.current < preloadTarget) {
           let loadedCount = 0;
           for (let i = 0; i < preloadTarget; i += 1) {
             if (cacheRef.current.has(i)) loadedCount += 1;
           }
-          setBufferPercent(Math.round((loadedCount / preloadTarget) * 100));
+          const pct = Math.round((loadedCount / preloadTarget) * 100);
+          const bucket = Math.floor(pct / 10) * 10;
+          if (bucket !== lastReportedBufferPctRef.current) {
+            lastReportedBufferPctRef.current = bucket;
+            setBufferPercent(pct);
+          }
         }
       };
 
@@ -315,6 +368,8 @@ export function useFrameSequence({
 
     return () => {
       mountedRef.current = false;
+      clearReplayTimer();
+      waitingForReplayRef.current = false;
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
@@ -331,7 +386,7 @@ export function useFrameSequence({
       occCache.clear();
       occInFlight.clear();
     };
-  }, []);
+  }, [clearReplayTimer]);
 
   // Track responsive variant (mobile < 768px vs desktop >= 768px) cleanly
   useEffect(() => {
@@ -384,6 +439,8 @@ export function useFrameSequence({
       setIsReducedMotion(matches);
       const m = manifestRef.current;
       if (matches && m) {
+        clearReplayTimer();
+        waitingForReplayRef.current = false;
         const lastIdx = m.frameCount - 1;
         timeSecRef.current = lastIdx / m.fps;
         displayedFrameRef.current = lastIdx;
@@ -404,7 +461,7 @@ export function useFrameSequence({
     const onChange = (e: MediaQueryListEvent) => apply(e.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, [drawFrameToCanvas, emitSnapshotForFrame, preloadFrame]);
+  }, [clearReplayTimer, drawFrameToCanvas, emitSnapshotForFrame, preloadFrame]);
 
   // Fetch animation manifest once
   useEffect(() => {
@@ -452,9 +509,94 @@ export function useFrameSequence({
     return () => controller.abort();
   }, [emitSnapshotForFrame, manifestUrl, preloadFrame, pumpPreloadWindow]);
 
+  const startSynchronizedReplay = useCallback(() => {
+    const m = manifestRef.current;
+    if (!m) return;
+    clearReplayTimer();
+    waitingForReplayRef.current = false;
+    if (isReducedRef.current) {
+      const lastIdx = m.frameCount - 1;
+      timeSecRef.current = lastIdx / m.fps;
+      displayedFrameRef.current = lastIdx;
+      emitSnapshotForFrame(m, lastIdx, false, true);
+      return;
+    }
+    // Reset ALL animation state atomically without clearing the canvas first,
+    // preventing black/blank flashes while keeping only one rAF controller active.
+    playbackStateRef.current = "REPLAYING";
+    frameLoadFailuresRef.current = 0;
+    timeSecRef.current = 0;
+    displayedFrameRef.current = 0;
+    lastDrawnFrameRef.current = -1;
+    lastRafTsRef.current = null;
+    isIdleLoopingRef.current = false;
+    isPausedByUserRef.current = false;
+    isPlayingRef.current = true;
+    playbackStateRef.current = "PLAYING";
+    setLoadError(null);
+    setIsPlaying(true);
+    pumpPreloadWindow(m, 0);
+    emitSnapshotForFrame(m, 0, false, true);
+  }, [clearReplayTimer, emitSnapshotForFrame, pumpPreloadWindow]);
+
+  const scheduleAutoReplay = useCallback(() => {
+    clearReplayTimer();
+    if (
+      !mountedRef.current ||
+      !autoReplayRef.current ||
+      isReducedRef.current ||
+      isPausedByUserRef.current
+    ) {
+      waitingForReplayRef.current = false;
+      return;
+    }
+    waitingForReplayRef.current = true;
+    playbackStateRef.current = "WAITING";
+    // Pre-warm opening frames during the pause so replay starts with zero stall
+    if (manifestRef.current) {
+      pumpPreloadWindow(manifestRef.current, 0);
+    }
+    const allowedNow =
+      (!pauseWhenTabHidden || isDocVisibleRef.current) &&
+      (!pauseWhenOffscreen || isInViewportRef.current);
+    if (!allowedNow) return;
+
+    const delay = Math.max(0, replayDelayMsRef.current);
+    replayTimerRef.current = window.setTimeout(() => {
+      replayTimerRef.current = null;
+      if (
+        !mountedRef.current ||
+        !autoReplayRef.current ||
+        !waitingForReplayRef.current ||
+        isReducedRef.current ||
+        isPausedByUserRef.current
+      ) {
+        waitingForReplayRef.current = false;
+        return;
+      }
+      const stillVisible =
+        (!pauseWhenTabHidden || isDocVisibleRef.current) &&
+        (!pauseWhenOffscreen || isInViewportRef.current);
+      if (!stillVisible) return;
+      startSynchronizedReplay();
+    }, delay);
+  }, [clearReplayTimer, pauseWhenOffscreen, pauseWhenTabHidden, pumpPreloadWindow, startSynchronizedReplay]);
+
+  // Suspend pending replay timer when offscreen/hidden; reschedule cleanly when visible again
+  useEffect(() => {
+    if (!waitingForReplayRef.current) return;
+    if (!canRunNow || !autoReplay || isReducedMotion || isPausedByUserRef.current) {
+      clearReplayTimer();
+      return;
+    }
+    if (replayTimerRef.current === null) {
+      scheduleAutoReplay();
+    }
+  }, [autoReplay, canRunNow, clearReplayTimer, isReducedMotion, scheduleAutoReplay]);
+
   // Single master requestAnimationFrame controller (frame index drives ALL state)
   useEffect(() => {
-    if (!manifest || isReducedMotion || !isDocVisible || !isInViewport || loadError) {
+    if (!manifest || isReducedMotion || !canRunNow || loadError) {
       lastRafTsRef.current = null;
       return undefined;
     }
@@ -473,7 +615,7 @@ export function useFrameSequence({
 
       const lastTs = lastRafTsRef.current;
       lastRafTsRef.current = nowTs;
-      const dtSec = lastTs === null ? 0 : Math.min(0.1, (nowTs - lastTs) / 1000);
+      const dtSec = lastTs === null ? 0 : Math.min(0.05, (nowTs - lastTs) / 1000);
 
       if (isIdleLoopingRef.current && hasIdleSegment && !isPausedByUserRef.current) {
         const segLen = idleSpec.endFrame - idleSpec.startFrame + 1;
@@ -540,7 +682,11 @@ export function useFrameSequence({
           timeSecRef.current = maxPlayTimeSec;
           isIdleLoopingRef.current = false;
           isPlayingRef.current = false;
+          playbackStateRef.current = "COMPLETED";
           setIsPlaying(false);
+          if (autoReplayRef.current) {
+            scheduleAutoReplay();
+          }
           return;
         }
 
@@ -564,21 +710,23 @@ export function useFrameSequence({
       lastRafTsRef.current = null;
     };
   }, [
+    canRunNow,
     drawFrameToCanvas,
     emitSnapshotForFrame,
-    isDocVisible,
-    isInViewport,
     isPlaying,
     isReducedMotion,
     loadError,
     manifest,
     pumpPreloadWindow,
+    scheduleAutoReplay,
     touchLru,
   ]);
 
   const play = useCallback(() => {
     const m = manifestRef.current;
     if (!m || isReducedRef.current) return;
+    clearReplayTimer();
+    waitingForReplayRef.current = false;
     const lastIdx = m.frameCount - 1;
     if (displayedFrameRef.current >= lastIdx) {
       timeSecRef.current = 0;
@@ -591,18 +739,21 @@ export function useFrameSequence({
     setLoadError(null);
     setIsPlaying(true);
     emitSnapshotForFrame(m, displayedFrameRef.current, false, true);
-  }, [emitSnapshotForFrame]);
+  }, [clearReplayTimer, emitSnapshotForFrame]);
 
   const pause = useCallback(() => {
     const m = manifestRef.current;
+    clearReplayTimer();
+    waitingForReplayRef.current = false;
     isPausedByUserRef.current = true;
     isPlayingRef.current = false;
+    playbackStateRef.current = "PAUSED";
     lastRafTsRef.current = null;
     setIsPlaying(false);
     if (m) {
       emitSnapshotForFrame(m, displayedFrameRef.current, true, true);
     }
-  }, [emitSnapshotForFrame]);
+  }, [clearReplayTimer, emitSnapshotForFrame]);
 
   const togglePause = useCallback(() => {
     if (isPlayingRef.current) {
@@ -613,34 +764,15 @@ export function useFrameSequence({
   }, [pause, play]);
 
   const replay = useCallback(() => {
-    const m = manifestRef.current;
-    if (!m) return;
-    if (isReducedRef.current) {
-      const lastIdx = m.frameCount - 1;
-      timeSecRef.current = lastIdx / m.fps;
-      displayedFrameRef.current = lastIdx;
-      emitSnapshotForFrame(m, lastIdx, false, true);
-      return;
-    }
-    // Reset ALL animation state atomically without creating duplicate loops
-    frameLoadFailuresRef.current = 0;
-    timeSecRef.current = 0;
-    displayedFrameRef.current = 0;
-    lastDrawnFrameRef.current = -1;
-    lastRafTsRef.current = null;
-    isIdleLoopingRef.current = false;
-    isPausedByUserRef.current = false;
-    isPlayingRef.current = true;
-    setLoadError(null);
-    setIsPlaying(true);
-    pumpPreloadWindow(m, 0);
-    emitSnapshotForFrame(m, 0, false, true);
-  }, [emitSnapshotForFrame, pumpPreloadWindow]);
+    startSynchronizedReplay();
+  }, [startSynchronizedReplay]);
 
   const seekFrame = useCallback(
     (targetIdx: number) => {
       const m = manifestRef.current;
       if (!m) return;
+      clearReplayTimer();
+      waitingForReplayRef.current = false;
       const clampedIdx = Math.max(0, Math.min(m.frameCount - 1, Math.floor(targetIdx)));
       timeSecRef.current = clampedIdx / m.fps;
       displayedFrameRef.current = clampedIdx;
@@ -654,7 +786,7 @@ export function useFrameSequence({
       }
       emitSnapshotForFrame(m, clampedIdx, !isPlayingRef.current, true);
     },
-    [drawFrameToCanvas, emitSnapshotForFrame, preloadFrame, preloadOcclusionForFrame]
+    [clearReplayTimer, drawFrameToCanvas, emitSnapshotForFrame, preloadFrame, preloadOcclusionForFrame]
   );
 
   return {

@@ -10,11 +10,11 @@ import { ClosedBookCover } from "@/components/about/ClosedBookCover";
 
 const DESK_BG_WIDTH = 1672;
 const DESK_BG_HEIGHT = 941;
-const BOOK_CENTER_X = 955;
-const BOOK_CENTER_Y = 562;
-const BOOK_BASE_WIDTH = 630;
+const BOOK_CENTER_X = 468;
+const BOOK_CENTER_Y = 638;
+const BOOK_BASE_WIDTH = 580;
 const BOOK_ASPECT = 1.54;
-const PHONE_LEFT_X = 1396;
+const PHONE_LEFT_X = 830;
 
 interface DeskBox {
   readonly left: number;
@@ -27,19 +27,18 @@ function computeDeskBox(stageW: number, stageH: number): DeskBox | null {
   if (stageW < 1024 || stageH <= 0) return null;
 
   const scale = Math.max(stageW / DESK_BG_WIDTH, stageH / DESK_BG_HEIGHT);
-  const offsetX = DESK_BG_WIDTH * scale - stageW;
   const offsetY = DESK_BG_HEIGHT * scale - stageH;
 
-  const containerW = Math.min(stageW, 1440);
-  const leftColEnd = (stageW - containerW) / 2 + 48 + (containerW - 96) * 0.34;
-  const phoneX = PHONE_LEFT_X * scale - offsetX;
-  const availW = Math.max(360, phoneX - leftColEnd - 44);
+  // Background uses `left bottom`, so horizontal origin is always 0
+  const maxRightEdge = PHONE_LEFT_X * scale - 24;
+  const minLeftEdge = Math.max(24, 96 * scale);
+  const availW = Math.max(360, maxRightEdge - minLeftEdge);
   const width = Math.round(Math.min(BOOK_BASE_WIDTH * scale, availW));
   const height = Math.round(width / BOOK_ASPECT);
 
-  const rawCenterX = BOOK_CENTER_X * scale - offsetX;
-  const minCenterX = leftColEnd + 22 + width / 2;
-  const maxCenterX = phoneX - 22 - width / 2;
+  const rawCenterX = BOOK_CENTER_X * scale;
+  const minCenterX = minLeftEdge + width / 2;
+  const maxCenterX = maxRightEdge - width / 2;
   const centerX = Math.max(minCenterX, Math.min(maxCenterX, rawCenterX));
   const centerY = BOOK_CENTER_Y * scale - offsetY;
 
